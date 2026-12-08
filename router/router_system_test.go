@@ -12,9 +12,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"gopkg.in/yaml.v2"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/remote"
-	"github.com/pterodactyl/wings/server"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/remote"
+	"github.com/RavenSRC/Wings/server"
 )
 
 func TestPostUpdateConfigurationRotatesCredentials(t *testing.T) {
@@ -99,7 +99,7 @@ func TestPostUpdateConfigurationOnlyAppliesPanelValues(t *testing.T) {
 	}
 	cfg.AuthenticationTokenId = "old-id"
 	cfg.AuthenticationToken = "old-token"
-	cfg.System.Username = "pterodactyl"
+	cfg.System.Username = "ravensrc"
 	cfg.System.User.Uid = 988
 	cfg.System.User.Gid = 988
 	if err := cfg.ResolveToken(false); err != nil {

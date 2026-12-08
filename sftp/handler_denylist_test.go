@@ -9,9 +9,9 @@ import (
 	"github.com/apex/log"
 	pkgsftp "github.com/pkg/sftp"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/server"
-	"github.com/pterodactyl/wings/server/filesystem"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/server"
+	"github.com/RavenSRC/Wings/server/filesystem"
 )
 
 func newDenylistHandler(t *testing.T) (*Handler, string) {

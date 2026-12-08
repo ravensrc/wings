@@ -16,9 +16,9 @@ import (
 	"github.com/mholt/archives"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/remote"
-	"github.com/pterodactyl/wings/server/filesystem"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/remote"
+	"github.com/RavenSRC/Wings/server/filesystem"
 )
 
 var format = archives.CompressedArchive{

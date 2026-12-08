@@ -5,15 +5,15 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/RavenSRC/Wings/router/tokens"
 	"github.com/apex/log"
 	"github.com/gin-gonic/gin"
-	"github.com/pterodactyl/wings/router/tokens"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/router/middleware"
-	"github.com/pterodactyl/wings/server"
-	"github.com/pterodactyl/wings/server/installer"
-	"github.com/pterodactyl/wings/system"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/router/middleware"
+	"github.com/RavenSRC/Wings/server"
+	"github.com/RavenSRC/Wings/server/installer"
+	"github.com/RavenSRC/Wings/system"
 )
 
 // Returns information about the system that wings is running on.

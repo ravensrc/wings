@@ -13,9 +13,9 @@ import (
 
 	. "github.com/franela/goblin"
 
-	"github.com/pterodactyl/wings/internal/ufs"
+	"github.com/RavenSRC/Wings/internal/ufs"
 
-	"github.com/pterodactyl/wings/config"
+	"github.com/RavenSRC/Wings/config"
 )
 
 func NewFs() (*Filesystem, *rootFs) {
@@ -27,7 +27,7 @@ func NewFs() (*Filesystem, *rootFs) {
 		},
 	})
 
-	tmpDir, err := os.MkdirTemp(os.TempDir(), "pterodactyl")
+	tmpDir, err := os.MkdirTemp(os.TempDir(), "ravensrc")
 	if err != nil {
 		panic(err)
 	}

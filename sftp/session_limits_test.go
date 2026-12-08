@@ -16,9 +16,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/ssh"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/server"
-	"github.com/pterodactyl/wings/server/filesystem"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/server"
+	"github.com/RavenSRC/Wings/server/filesystem"
 )
 
 // setSessionTestConfig installs the minimum configuration the SFTP handlers read.

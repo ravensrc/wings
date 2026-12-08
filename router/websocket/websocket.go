@@ -10,20 +10,20 @@ import (
 	"time"
 
 	"emperror.dev/errors"
+	"github.com/RavenSRC/Wings/internal/models"
 	"github.com/apex/log"
 	"github.com/gbrlsnchs/jwt/v3"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
-	"github.com/pterodactyl/wings/internal/models"
 
-	"github.com/pterodactyl/wings/system"
+	"github.com/RavenSRC/Wings/system"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/environment"
-	"github.com/pterodactyl/wings/environment/docker"
-	"github.com/pterodactyl/wings/router/tokens"
-	"github.com/pterodactyl/wings/server"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/environment"
+	"github.com/RavenSRC/Wings/environment/docker"
+	"github.com/RavenSRC/Wings/router/tokens"
+	"github.com/RavenSRC/Wings/server"
 )
 
 const (
@@ -399,7 +399,7 @@ func (h *Handler) HandleInbound(ctx context.Context, m Message) error {
 			// instead of authenticating for the first time.
 			if !newConnection {
 				// This prevents duplicate status messages as outlined in
-				// https://github.com/pterodactyl/panel/issues/2077
+				// upstream issue #2077
 				return nil
 			}
 

@@ -8,9 +8,9 @@ import (
 	"emperror.dev/errors"
 	"github.com/google/uuid"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/environment"
-	"github.com/pterodactyl/wings/system"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/environment"
+	"github.com/RavenSRC/Wings/system"
 )
 
 type PowerAction string

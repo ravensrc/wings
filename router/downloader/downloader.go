@@ -20,9 +20,9 @@ import (
 	"github.com/apex/log"
 	"github.com/google/uuid"
 
-	"github.com/pterodactyl/wings/config"
-	wnet "github.com/pterodactyl/wings/internal/network"
-	"github.com/pterodactyl/wings/server"
+	"github.com/RavenSRC/Wings/config"
+	wnet "github.com/RavenSRC/Wings/internal/network"
+	"github.com/RavenSRC/Wings/server"
 )
 
 var client *http.Client
@@ -210,7 +210,7 @@ func (dl *Download) Execute() error {
 		return errors.WrapIf(err, "downloader: failed to create request")
 	}
 
-	req.Header.Set("User-Agent", "Pterodactyl Panel (https://pterodactyl.io)")
+	req.Header.Set("User-Agent", "RavenSRC Wings (https://ravensrc.net)")
 	res, err := client.Do(req)
 	if err != nil {
 		if IsDownloadError(err) {

@@ -17,9 +17,9 @@ import (
 	"github.com/juju/ratelimit"
 	"github.com/klauspost/pgzip"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/internal/progress"
-	"github.com/pterodactyl/wings/internal/ufs"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/internal/progress"
+	"github.com/RavenSRC/Wings/internal/ufs"
 )
 
 const memory = 4 * 1024
@@ -238,7 +238,7 @@ func (a *Archive) callback(opts ...walkFunc) walkFunc {
 		// If base isn't empty, strip it from the relative path. This fixes an
 		// issue when creating an archive starting from a nested directory.
 		//
-		// See https://github.com/pterodactyl/panel/issues/5030 for more details.
+		// See upstream issue #5030 for more details.
 		if base != "" {
 			relative = strings.TrimPrefix(relative, base)
 		}

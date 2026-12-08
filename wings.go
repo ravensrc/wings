@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/pterodactyl/wings/cmd"
+	"github.com/RavenSRC/Wings/cmd"
 )
 
 func main() {

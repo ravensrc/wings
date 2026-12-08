@@ -9,9 +9,9 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/internal/models"
-	"github.com/pterodactyl/wings/system"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/internal/models"
+	"github.com/RavenSRC/Wings/system"
 )
 
 var (

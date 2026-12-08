@@ -12,13 +12,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pterodactyl/wings/internal/models"
+	"github.com/RavenSRC/Wings/internal/models"
 
 	"emperror.dev/errors"
 	"github.com/apex/log"
 	"github.com/cenkalti/backoff/v4"
 
-	"github.com/pterodactyl/wings/system"
+	"github.com/RavenSRC/Wings/system"
 )
 
 type Client interface {
@@ -125,8 +125,8 @@ func (c *client) requestOnce(ctx context.Context, method, path string, body io.R
 	}
 
 	tokenId, token := c.credentials()
-	req.Header.Set("User-Agent", fmt.Sprintf("Pterodactyl Wings/v%s (id:%s)", system.Version, tokenId))
-	req.Header.Set("Accept", "application/vnd.pterodactyl.v1+json")
+	req.Header.Set("User-Agent", fmt.Sprintf("RavenSRC Wings/v%s (id:%s)", system.Version, tokenId))
+	req.Header.Set("Accept", "application/vnd.ravensrc.v1+json")
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s.%s", tokenId, token))
 

@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/pterodactyl/wings/internal/models"
+	"github.com/RavenSRC/Wings/internal/models"
 
 	"emperror.dev/errors"
 	"github.com/apex/log"

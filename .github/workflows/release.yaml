@@ -22,9 +22,9 @@ jobs:
         env:
           CGO_ENABLED: 0
         run: |
-          GOARCH=amd64 go build -o dist/wings_linux_amd64 -v -trimpath -ldflags="-s -w -X github.com/pterodactyl/wings/system.Version=${{ github.ref_name }}" github.com/pterodactyl/wings
+          GOARCH=amd64 go build -o dist/wings_linux_amd64 -v -trimpath -ldflags="-s -w -X github.com/RavenSRC/Wings/system.Version=${{ github.ref_name }}" github.com/RavenSRC/Wings
           chmod 755 dist/wings_linux_amd64
-          GOARCH=arm64 go build -o dist/wings_linux_arm64 -v -trimpath -ldflags="-s -w -X github.com/pterodactyl/wings/system.Version=${{ github.ref_name }}" github.com/pterodactyl/wings
+          GOARCH=arm64 go build -o dist/wings_linux_arm64 -v -trimpath -ldflags="-s -w -X github.com/RavenSRC/Wings/system.Version=${{ github.ref_name }}" github.com/RavenSRC/Wings
           chmod 755 dist/wings_linux_arm64
 
       - name: Create release branch
@@ -32,8 +32,8 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: |
           BRANCH=release/${{ env.VERSION }}
-          git config --local user.email "ci@pterodactyl.io"
-          git config --local user.name "Pterodactyl CI"
+          git config --local user.email "ci@ravensrc.net"
+          git config --local user.name "RavenSRC CI"
           git checkout -b $BRANCH
           git push -u origin $BRANCH
           sed -i "s/var Version = \".*\"/var Version = \"${VERSION:1}\"/" system/const.go
@@ -55,17 +55,19 @@ jobs:
           files: |
             dist/*
 
-      # Hand the tagged version to pterodactyl/pterodactyl-cdn, which publishes
-      # https://cdn.pterodactyl.io/releases/latest.json. It can't read the
-      # version off the API itself, because the release above is still a draft.
+      # Hand the tagged version to a CDN repository, which publishes the latest
+      # release manifest. It can't read the version off the API itself, because
+      # the release above is still a draft. Skipped unless the CDN_REPOSITORY
+      # variable (owner/name) is set.
       # GITHUB_TOKEN deliberately cannot be used here: it has no access to
       # another repository.
       - name: Update CDN release manifest
-        if: ${{ !contains(github.ref_name, 'rc') && !contains(github.ref_name, 'beta') && !contains(github.ref_name, 'alpha') }}
+        if: ${{ vars.CDN_REPOSITORY != '' && !contains(github.ref_name, 'rc') && !contains(github.ref_name, 'beta') && !contains(github.ref_name, 'alpha') }}
         env:
+          CDN_REPOSITORY: ${{ vars.CDN_REPOSITORY }}
           GH_TOKEN: ${{ secrets.CDN_DISPATCH_TOKEN }}
           VERSION: ${{ github.ref_name }}
         run: |
           jq -n --arg version "$VERSION" \
             '{event_type: "release-tagged", client_payload: {component: "wings", version: $version}}' \
-            | gh api repos/pterodactyl/pterodactyl-cdn/dispatches --input -
+            | gh api "repos/${CDN_REPOSITORY}/dispatches" --input -

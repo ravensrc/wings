@@ -4,8 +4,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/pterodactyl/wings/environment"
-	"github.com/pterodactyl/wings/remote"
+	"github.com/RavenSRC/Wings/environment"
+	"github.com/RavenSRC/Wings/remote"
 )
 
 // stateEnvironment is an environment that records the states it is set to.

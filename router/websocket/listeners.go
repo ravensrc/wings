@@ -8,10 +8,10 @@ import (
 
 	"emperror.dev/errors"
 
-	"github.com/pterodactyl/wings/events"
-	"github.com/pterodactyl/wings/system"
+	"github.com/RavenSRC/Wings/events"
+	"github.com/RavenSRC/Wings/system"
 
-	"github.com/pterodactyl/wings/server"
+	"github.com/RavenSRC/Wings/server"
 )
 
 // RegisterListenerEvents will setup the server event listeners and expiration
@@ -23,7 +23,7 @@ import (
 // Docker events being output to the socket will fail when it hasn't been
 // properly initialized yet.
 //
-// @see https://github.com/pterodactyl/panel/issues/3295
+// @see upstream issue #3295
 func (h *Handler) registerListenerEvents(ctx context.Context) {
 	h.Logger().Debug("registering event listeners for connection")
 

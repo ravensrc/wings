@@ -17,11 +17,11 @@ import (
 	"github.com/gbrlsnchs/jwt/v3"
 	"github.com/gorilla/websocket"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/environment"
-	"github.com/pterodactyl/wings/remote"
-	"github.com/pterodactyl/wings/router/tokens"
-	"github.com/pterodactyl/wings/server"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/environment"
+	"github.com/RavenSRC/Wings/remote"
+	"github.com/RavenSRC/Wings/router/tokens"
+	"github.com/RavenSRC/Wings/server"
 )
 
 const (

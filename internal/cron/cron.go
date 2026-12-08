@@ -8,9 +8,9 @@ import (
 	"github.com/apex/log"
 	"github.com/go-co-op/gocron"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/server"
-	"github.com/pterodactyl/wings/system"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/server"
+	"github.com/RavenSRC/Wings/system"
 )
 
 const ErrCronRunning = errors.Sentinel("cron: job already running")

@@ -18,11 +18,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/internal/database"
-	"github.com/pterodactyl/wings/remote"
-	"github.com/pterodactyl/wings/router/tokens"
-	"github.com/pterodactyl/wings/server"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/internal/database"
+	"github.com/RavenSRC/Wings/remote"
+	"github.com/RavenSRC/Wings/router/tokens"
+	"github.com/RavenSRC/Wings/server"
 )
 
 const uploadTestServerUuid = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"

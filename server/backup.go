@@ -12,10 +12,10 @@ import (
 	"github.com/apex/log"
 	cerrdefs "github.com/containerd/errdefs"
 
-	"github.com/pterodactyl/wings/environment"
-	"github.com/pterodactyl/wings/remote"
-	"github.com/pterodactyl/wings/server/backup"
-	"github.com/pterodactyl/wings/server/filesystem"
+	"github.com/RavenSRC/Wings/environment"
+	"github.com/RavenSRC/Wings/remote"
+	"github.com/RavenSRC/Wings/server/backup"
+	"github.com/RavenSRC/Wings/server/filesystem"
 )
 
 // Notifies the panel of a backup's state and returns an error if one is encountered
@@ -36,9 +36,9 @@ func (s *Server) notifyPanelOfBackup(uuid string, ad *backup.ArchiveDetails, suc
 	return nil
 }
 
-// Get all of the ignored files for a server based on its .pteroignore file in the root.
+// Get all of the ignored files for a server based on its .ravensrcignore file in the root.
 func (s *Server) getServerwideIgnoredFiles() (string, error) {
-	f, st, err := s.Filesystem().File(".pteroignore")
+	f, st, err := s.Filesystem().File(".ravensrcignore")
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return "", nil
@@ -55,7 +55,7 @@ func (s *Server) getServerwideIgnoredFiles() (string, error) {
 		return "", err
 	}
 	if err := filesystem.ValidateIgnore(string(b)); err != nil {
-		return "", errors.WrapIf(err, "backup: invalid .pteroignore file")
+		return "", errors.WrapIf(err, "backup: invalid .ravensrcignore file")
 	}
 	return string(b), nil
 }

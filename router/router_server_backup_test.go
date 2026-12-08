@@ -13,13 +13,13 @@ import (
 	"github.com/apex/log"
 	"github.com/gin-gonic/gin"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/environment"
-	"github.com/pterodactyl/wings/events"
-	"github.com/pterodactyl/wings/internal/models"
-	"github.com/pterodactyl/wings/remote"
-	wserver "github.com/pterodactyl/wings/server"
-	"github.com/pterodactyl/wings/server/filesystem"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/environment"
+	"github.com/RavenSRC/Wings/events"
+	"github.com/RavenSRC/Wings/internal/models"
+	"github.com/RavenSRC/Wings/remote"
+	wserver "github.com/RavenSRC/Wings/server"
+	"github.com/RavenSRC/Wings/server/filesystem"
 )
 
 func init() {

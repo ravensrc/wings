@@ -8,10 +8,10 @@ import (
 
 	"github.com/apex/log"
 
-	"github.com/pterodactyl/wings/events"
-	"github.com/pterodactyl/wings/system"
+	"github.com/RavenSRC/Wings/events"
+	"github.com/RavenSRC/Wings/system"
 
-	"github.com/pterodactyl/wings/environment"
+	"github.com/RavenSRC/Wings/environment"
 )
 
 type diskSpaceLimiter struct {

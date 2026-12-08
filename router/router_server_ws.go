@@ -8,11 +8,11 @@ import (
 	"time"
 
 	"emperror.dev/errors"
+	"github.com/RavenSRC/Wings/router/middleware"
+	"github.com/RavenSRC/Wings/router/websocket"
+	"github.com/RavenSRC/Wings/server"
 	"github.com/gin-gonic/gin"
 	ws "github.com/gorilla/websocket"
-	"github.com/pterodactyl/wings/router/middleware"
-	"github.com/pterodactyl/wings/router/websocket"
-	"github.com/pterodactyl/wings/server"
 	"golang.org/x/time/rate"
 )
 

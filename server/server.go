@@ -16,12 +16,12 @@ import (
 	"github.com/asaskevich/govalidator"
 	"github.com/creasty/defaults"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/environment"
-	"github.com/pterodactyl/wings/events"
-	"github.com/pterodactyl/wings/remote"
-	"github.com/pterodactyl/wings/server/filesystem"
-	"github.com/pterodactyl/wings/system"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/environment"
+	"github.com/RavenSRC/Wings/events"
+	"github.com/RavenSRC/Wings/remote"
+	"github.com/RavenSRC/Wings/server/filesystem"
+	"github.com/RavenSRC/Wings/system"
 )
 
 // Server is the high level definition for a server instance being controlled
@@ -53,7 +53,7 @@ type Server struct {
 	emitter *events.Bus
 
 	// Defines the process configuration for the server instance. This is dynamically
-	// fetched from the Pterodactyl Server instance each time the server process is
+	// fetched from the Panel server instance each time the server process is
 	// started, and then cached here.
 	procConfig *remote.ProcessConfiguration
 

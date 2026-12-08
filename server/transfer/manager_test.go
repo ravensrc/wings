@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pterodactyl/wings/server"
+	"github.com/RavenSRC/Wings/server"
 )
 
 func newManagerTestTransfer(t *testing.T, uuid string) *Transfer {

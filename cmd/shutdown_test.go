@@ -11,8 +11,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/server"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/server"
 )
 
 // On a signal the server states are saved and the HTTP server stops, so that

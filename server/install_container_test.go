@@ -16,10 +16,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/pterodactyl/wings/config"
-	"github.com/pterodactyl/wings/environment"
-	"github.com/pterodactyl/wings/remote"
-	"github.com/pterodactyl/wings/server/filesystem"
+	"github.com/RavenSRC/Wings/config"
+	"github.com/RavenSRC/Wings/environment"
+	"github.com/RavenSRC/Wings/remote"
+	"github.com/RavenSRC/Wings/server/filesystem"
 )
 
 const installTestUUID = "5c7a1b9e-2f40-4d8a-9b3e-7a1c2d3e4f50"
@@ -96,7 +96,7 @@ func newInstallerTestProcess(t *testing.T, fake *fakeInstallerDocker) *Installat
 	return &InstallationProcess{
 		Server: s,
 		Script: &remote.InstallationScript{
-			ContainerImage: "ghcr.io/pterodactyl/installers:debian",
+			ContainerImage: "ghcr.io/ravensrc/installers:debian",
 			Entrypoint:     "bash",
 			Script:         "echo installing",
 		},

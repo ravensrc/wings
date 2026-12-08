@@ -8,7 +8,7 @@ import (
 
 	"github.com/apex/log"
 
-	"github.com/pterodactyl/wings/parser"
+	"github.com/RavenSRC/Wings/parser"
 )
 
 const (
