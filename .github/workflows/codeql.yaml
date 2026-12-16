@@ -36,3 +36,15 @@ jobs:
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@2892aa5e19bbd11bc0cff5427e3b750a04d9e3c2 # v4.38.2
+        with:
+          output: sarif-results
+          upload: ${{ github.event.repository.private && vars.CODE_SCANNING_ENABLED != 'true' && 'never' || 'always' }}
+
+      - name: Retain private scan results when code scanning is unavailable
+        if: github.event.repository.private && vars.CODE_SCANNING_ENABLED != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wings-codeql
+          path: sarif-results/*.sarif
+          if-no-files-found: error
+          retention-days: 7

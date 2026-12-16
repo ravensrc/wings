@@ -1,13 +1,15 @@
 # Stage 1 (Build)
-FROM golang:1.27.5-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS builder
 
-ARG VERSION
 RUN apk add --update --no-cache git make mailcap
 WORKDIR /app/
 COPY go.mod go.sum /app/
-RUN go mod download
+RUN go mod download || (sleep 5 && go mod download)
 COPY . /app/
-RUN CGO_ENABLED=0 go build \
+ARG TARGETOS
+ARG TARGETARCH
+ARG VERSION
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build \
     -ldflags="-s -w -X github.com/RavenSRC/Wings/system.Version=$VERSION" \
     -v \
     -trimpath \
