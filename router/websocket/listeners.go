@@ -40,7 +40,7 @@ func (h *Handler) registerListenerEvents(ctx context.Context) {
 }
 
 // ListenForExpiration checks the time to expiration on the JWT every 30 seconds
-// until the token has expired. If we are within 3 minutes of the token expiring,
+// until the token has expired. If we are within a minute of the token expiring,
 // send a notice over the socket that it is expiring soon. If it has expired,
 // send that notice as well.
 func (h *Handler) listenForExpiration(ctx context.Context) {
@@ -80,7 +80,7 @@ func (h *Handler) listenForServerEvents(ctx context.Context) error {
 	logOutput := make(chan []byte, 8)
 	installOutput := make(chan []byte, 4)
 
-	h.server.Events().On(eventChan) // TODO: make a sinky
+	h.server.Events().On(eventChan)
 	h.server.Sink(system.LogSink).On(logOutput)
 	h.server.Sink(system.InstallSink).On(installOutput)
 
@@ -99,19 +99,28 @@ func (h *Handler) listenForServerEvents(ctx context.Context) error {
 		select {
 		case <-ctx.Done():
 			// Exits through the break after the select.
-		case b := <-logOutput:
+		case b, open := <-logOutput:
+			if !open {
+				break
+			}
 			sendErr := h.SendJson(Message{Event: server.ConsoleOutputEvent, Args: []string{string(b)}})
 			if sendErr == nil {
 				continue
 			}
 			onError(server.ConsoleOutputEvent, sendErr)
-		case b := <-installOutput:
+		case b, open := <-installOutput:
+			if !open {
+				break
+			}
 			sendErr := h.SendJson(Message{Event: server.InstallOutputEvent, Args: []string{string(b)}})
 			if sendErr == nil {
 				continue
 			}
 			onError(server.InstallOutputEvent, sendErr)
-		case b := <-eventChan:
+		case b, open := <-eventChan:
+			if !open {
+				break
+			}
 			var e events.Event
 			if err := events.DecodeTo(b, &e); err != nil {
 				continue

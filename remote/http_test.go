@@ -2,8 +2,12 @@ package remote
 
 import (
 	"context"
+	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -113,4 +117,56 @@ func TestPost(t *testing.T) {
 	r, err := c.Post(context.Background(), "/test", test)
 	assert.NoError(t, err)
 	assert.NotNil(t, r)
+}
+
+func TestTruncatedResponse(t *testing.T) {
+	c, s := createTestClient(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Length", "10")
+		_, _ = io.WriteString(w, "{}")
+	})
+	defer s.Close()
+	r, err := c.Get(t.Context(), "/test", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Body.Close()
+	_, err = r.Read()
+	assert.ErrorIs(t, err, io.ErrUnexpectedEOF)
+}
+
+func TestReplayPost(t *testing.T) {
+	var attempts atomic.Int32
+	c, s := createTestClient(func(w http.ResponseWriter, r *http.Request) {
+		data, err := io.ReadAll(r.Body)
+		assert.NoError(t, err)
+		assert.Equal(t, strings.Repeat("z", 1000), strings.Trim(string(data), "\""))
+		if attempts.Add(1) == 1 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+		}
+	})
+	defer s.Close()
+	r, err := c.Post(t.Context(), "/test", strings.Repeat("z", 1000))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Body.Close()
+	assert.Equal(t, int32(2), attempts.Load())
+}
+
+func TestServerPagination(t *testing.T) {
+	c, s := createTestClient(func(w http.ResponseWriter, r *http.Request) {
+		page := r.URL.Query().Get("page")
+		assert.Equal(t, "1", r.URL.Query().Get("per_page"))
+		_, _ = fmt.Fprintf(w, `{"data":[{"uuid":"%s"}],"meta":{"current_page":%s,"last_page":8}}`, page, page)
+	})
+	defer s.Close()
+	servers, err := c.GetServers(t.Context(), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, server := range servers {
+		ids = append(ids, server.Uuid)
+	}
+	assert.ElementsMatch(t, []string{"1", "2", "3", "4", "5", "6", "7", "8"}, ids)
 }

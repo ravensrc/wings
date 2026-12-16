@@ -51,10 +51,6 @@ func (c backupTestRemoteClient) ResetServersState(context.Context) error {
 	return nil
 }
 
-func (c backupTestRemoteClient) SetArchiveStatus(context.Context, string, bool) error {
-	return nil
-}
-
 func (c backupTestRemoteClient) SetBackupStatus(context.Context, string, remote.BackupRequest) error {
 	return nil
 }

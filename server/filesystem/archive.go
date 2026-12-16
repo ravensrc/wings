@@ -87,14 +87,18 @@ type Archive struct {
 //
 // THIS IS UNSAFE TO USE IF `dst` IS PROVIDED BY A USER! ONLY USE THIS WITH
 // CONTROLLED PATHS!
-func (a *Archive) Create(ctx context.Context, dst string) error {
+func (a *Archive) Create(ctx context.Context, dst string) (err error) {
 	// Using os.OpenFile here is expected, as long as `dst` is not a user
 	// provided path.
 	f, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600) //nolint:gosec // dst is never user provided, see above
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() {
+		if closeErr := f.Close(); err == nil {
+			err = closeErr
+		}
+	}()
 
 	// Select a writer based off of the WriteLimit configuration option. If there is no
 	// write limit, use the file as the writer.
@@ -113,7 +117,7 @@ func (a *Archive) Create(ctx context.Context, dst string) error {
 type walkFunc func(dirfd int, name, relative string, d ufs.DirEntry) error
 
 // Stream streams the creation of the archive to the given writer.
-func (a *Archive) Stream(ctx context.Context, w io.Writer) error {
+func (a *Archive) Stream(ctx context.Context, w io.Writer) (err error) {
 	if a.Filesystem == nil {
 		return errors.New("filesystem: archive.Filesystem is unset")
 	}
@@ -185,13 +189,24 @@ func (a *Archive) Stream(ctx context.Context, w io.Writer) error {
 	}
 
 	// Create a new gzip writer around the file.
-	gw, _ := pgzip.NewWriterLevel(w, compressionLevel)
+	gw, err := pgzip.NewWriterLevel(w, compressionLevel)
+	if err != nil {
+		return err
+	}
 	_ = gw.SetConcurrency(1<<20, 1)
-	defer gw.Close()
+	defer func() {
+		if closeErr := gw.Close(); err == nil {
+			err = closeErr
+		}
+	}()
 
 	// Create a new tar writer around the gzip writer.
 	tw := tar.NewWriter(gw)
-	defer tw.Close()
+	defer func() {
+		if closeErr := tw.Close(); err == nil {
+			err = closeErr
+		}
+	}()
 
 	a.w = NewTarProgress(tw, a.Progress)
 

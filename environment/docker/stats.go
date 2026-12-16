@@ -57,7 +57,15 @@ func (e *Environment) pollResources(ctx context.Context) error {
 		case <-ctx.Done():
 			return ctx.Err()
 		default:
-			var v container.StatsResponse
+			// Skip unused per-device block I/O and PID statistics on every sample.
+			var v struct {
+				Read        time.Time                         `json:"read"`
+				PreRead     time.Time                         `json:"preread"`
+				CPUStats    container.CPUStats                `json:"cpu_stats"`
+				PreCPUStats container.CPUStats                `json:"precpu_stats"`
+				MemoryStats container.MemoryStats             `json:"memory_stats"`
+				Networks    map[string]container.NetworkStats `json:"networks"`
+			}
 			if err := dec.Decode(&v); err != nil {
 				if err != io.EOF && !errors.Is(err, context.Canceled) {
 					e.log().WithField("error", err).Warn("error while processing Docker stats output for container")

@@ -27,7 +27,6 @@ type Client interface {
 	GetServerConfiguration(ctx context.Context, uuid string) (ServerConfigurationResponse, error)
 	GetServers(context context.Context, perPage int) ([]RawServerData, error)
 	ResetServersState(ctx context.Context) error
-	SetArchiveStatus(ctx context.Context, uuid string, successful bool) error
 	SetBackupStatus(ctx context.Context, backup string, data BackupRequest) error
 	SendRestorationStatus(ctx context.Context, backup string, successful bool) error
 	SetInstallationStatus(ctx context.Context, uuid string, data InstallStatusRequest) error
@@ -112,7 +111,7 @@ func (c *client) Post(ctx context.Context, path string, data interface{}) (*Resp
 	if err != nil {
 		return nil, err
 	}
-	return c.request(ctx, http.MethodPost, path, bytes.NewBuffer(b))
+	return c.request(ctx, http.MethodPost, path, b)
 }
 
 // requestOnce creates a http request and executes it once. Prefer request()
@@ -151,19 +150,11 @@ func (c *client) requestOnce(ctx context.Context, method, path string, body io.R
 // and adds the required authentication headers to the request that is being
 // created. Errors returned will be of the RequestError type if there was some
 // type of response from the API that can be parsed.
-func (c *client) request(ctx context.Context, method, path string, body *bytes.Buffer, opts ...func(r *http.Request)) (*Response, error) {
+func (c *client) request(ctx context.Context, method, path string, body []byte, opts ...func(r *http.Request)) (*Response, error) {
 	var res *Response
 	err := backoff.Retry(func() error {
-		var b bytes.Buffer
-		if body != nil {
-			// We have to create a copy of the body, otherwise attempting this request again will
-			// send no data if there was initially a body since the "requestOnce" method will read
-			// the whole buffer, thus leaving it empty at the end.
-			if _, err := b.Write(body.Bytes()); err != nil {
-				return backoff.Permanent(errors.Wrap(err, "http: failed to copy body buffer"))
-			}
-		}
-		r, err := c.requestOnce(ctx, method, path, &b, opts...)
+		// A fresh reader replays the immutable JSON payload without copying it.
+		r, err := c.requestOnce(ctx, method, path, bytes.NewReader(body), opts...)
 		if err != nil {
 			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 				return backoff.Permanent(err)
@@ -253,7 +244,11 @@ func (r *Response) Read() ([]byte, error) {
 		return nil, errors.New("remote: attempting to read missing response")
 	}
 	if r.Response.Body != nil {
-		b, _ = io.ReadAll(r.Response.Body)
+		var err error
+		b, err = io.ReadAll(r.Response.Body)
+		if err != nil {
+			return nil, errors.Wrap(err, "remote: read response")
+		}
 	}
 	r.Response.Body = io.NopCloser(bytes.NewBuffer(b))
 	return b, nil
@@ -309,17 +304,17 @@ func debugLogRequest(req *http.Request) {
 	}
 	headers := make(map[string][]string)
 	for k, v := range req.Header {
-		if k != "Authorization" || len(v) == 0 || len(v[0]) == 0 {
+		switch strings.ToLower(k) {
+		case "authorization", "proxy-authorization", "cookie", "x-api-key":
+			headers[k] = []string{"(redacted)"}
+		default:
 			headers[k] = v
-			continue
 		}
-
-		headers[k] = []string{"(redacted)"}
 	}
 
 	log.WithFields(log.Fields{
 		"method":   req.Method,
-		"endpoint": req.URL.String(),
+		"endpoint": req.URL.EscapedPath(),
 		"headers":  headers,
 	}).Debug("making request to external HTTP endpoint")
 }

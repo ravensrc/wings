@@ -23,18 +23,22 @@ const (
 // parallel API calls to the endpoint if more than one page of servers is
 // returned.
 func (c *client) GetServers(ctx context.Context, limit int) ([]RawServerData, error) {
-	servers, meta, err := c.getServersPaged(ctx, 0, limit)
+	servers, meta, err := c.getServersPaged(ctx, 1, limit)
 	if err != nil {
 		return nil, err
 	}
 
 	var mu sync.Mutex
 	if meta.LastPage > 1 {
-		g, ctx := errgroup.WithContext(ctx)
+		g, groupCtx := errgroup.WithContext(ctx)
+		// Bound concurrent configuration requests when large nodes restart.
+		g.SetLimit(4)
 		for page := meta.CurrentPage + 1; page <= meta.LastPage; page++ {
-			page := page
+			if groupCtx.Err() != nil {
+				break
+			}
 			g.Go(func() error {
-				ps, _, err := c.getServersPaged(ctx, int(page), limit)
+				ps, _, err := c.getServersPaged(groupCtx, int(page), limit)
 				if err != nil {
 					return err
 				}
@@ -49,6 +53,9 @@ func (c *client) GetServers(ctx context.Context, limit int) ([]RawServerData, er
 		}
 	}
 
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	return servers, nil
 }
 
@@ -94,15 +101,6 @@ func (c *client) GetInstallationScript(ctx context.Context, uuid string) (Instal
 
 func (c *client) SetInstallationStatus(ctx context.Context, uuid string, data InstallStatusRequest) error {
 	resp, err := c.Post(ctx, fmt.Sprintf("/servers/%s/install", uuid), data)
-	if err != nil {
-		return err
-	}
-	_ = resp.Body.Close()
-	return nil
-}
-
-func (c *client) SetArchiveStatus(ctx context.Context, uuid string, successful bool) error {
-	resp, err := c.Post(ctx, fmt.Sprintf("/servers/%s/archive", uuid), d{"successful": successful})
 	if err != nil {
 		return err
 	}

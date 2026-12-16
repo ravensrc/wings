@@ -2,6 +2,7 @@ package filesystem
 
 import (
 	"context"
+	"io"
 	iofs "io/fs"
 	"os"
 	"path/filepath"
@@ -158,4 +159,17 @@ func getFiles(f iofs.ReadDirFS, name string) ([]string, error) {
 	}
 
 	return v, nil
+}
+
+type failedArchiveSink struct{}
+
+func (failedArchiveSink) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
+
+func TestEmptyArchiveReportsFlushError(t *testing.T) {
+	fs, root := NewFs()
+	defer os.RemoveAll(root.root)
+	a := Archive{Filesystem: fs}
+	if err := a.Stream(t.Context(), failedArchiveSink{}); err == nil {
+		t.Fatal("archive succeeded after output failed")
+	}
 }
