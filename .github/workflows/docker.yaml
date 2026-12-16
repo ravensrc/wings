@@ -21,6 +21,9 @@ jobs:
       - name: Code checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Validate example deployment
+        run: docker compose -f docker-compose.example.yml config --quiet
+
       - name: Docker metadata
         id: docker_meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0

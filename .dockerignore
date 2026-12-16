@@ -54,3 +54,10 @@ CHANGELOG.md
 Makefile
 README.md
 wings-api.paw
+
+.git
+.env*
+/config*.yml
+/config*.yaml
+*.pem
+*.key
