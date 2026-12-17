@@ -1,4 +1,4 @@
-name: Release
+﻿name: Release
 on:
   push:
     tags:
@@ -21,10 +21,12 @@ jobs:
       - name: Build release binaries
         env:
           CGO_ENABLED: 0
+          VERSION: ${{ github.ref_name }}
         run: |
-          GOARCH=amd64 go build -o dist/wings_linux_amd64 -v -trimpath -ldflags="-s -w -X github.com/RavenSRC/Wings/system.Version=${{ github.ref_name }}" github.com/RavenSRC/Wings
+          VERSION="${VERSION#v}"
+          GOARCH=amd64 go build -o dist/wings_linux_amd64 -v -trimpath -ldflags="-s -w -X github.com/RavenSRC/Wings/system.Version=${VERSION}" github.com/RavenSRC/Wings
           chmod 755 dist/wings_linux_amd64
-          GOARCH=arm64 go build -o dist/wings_linux_arm64 -v -trimpath -ldflags="-s -w -X github.com/RavenSRC/Wings/system.Version=${{ github.ref_name }}" github.com/RavenSRC/Wings
+          GOARCH=arm64 go build -o dist/wings_linux_arm64 -v -trimpath -ldflags="-s -w -X github.com/RavenSRC/Wings/system.Version=${VERSION}" github.com/RavenSRC/Wings
           chmod 755 dist/wings_linux_arm64
 
       - name: Create release branch
@@ -41,9 +43,16 @@ jobs:
           git commit -m "ci(release): bump version"
           git push
 
-      - name: write changelog
+      - name: Write changelog
+        env:
+          VERSION: ${{ github.ref_name }}
         run: |
-          sed -n "/^## ${{ github.ref_name }}/,/^## /{/^## /b;p}" CHANGELOG.md > ./RELEASE_CHANGELOG
+          awk -v version="$VERSION" '
+            $0 == "## " version { found=1; next }
+            found && /^#{1,2} / { exit }
+            found { print }
+          ' CHANGELOG.md > RELEASE_CHANGELOG
+          test -s RELEASE_CHANGELOG
 
       - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         env:
@@ -52,22 +61,8 @@ jobs:
           draft: true
           prerelease: ${{ contains(github.ref_name, 'rc') || contains(github.ref_name, 'beta') || contains(github.ref_name, 'alpha') }}
           body_path: ./RELEASE_CHANGELOG
+          fail_on_unmatched_files: true
           files: |
-            dist/*
+            dist/wings_linux_amd64
+            dist/wings_linux_arm64
 
-      # Hand the tagged version to a CDN repository, which publishes the latest
-      # release manifest. It can't read the version off the API itself, because
-      # the release above is still a draft. Skipped unless the CDN_REPOSITORY
-      # variable (owner/name) is set.
-      # GITHUB_TOKEN deliberately cannot be used here: it has no access to
-      # another repository.
-      - name: Update CDN release manifest
-        if: ${{ vars.CDN_REPOSITORY != '' && !contains(github.ref_name, 'rc') && !contains(github.ref_name, 'beta') && !contains(github.ref_name, 'alpha') }}
-        env:
-          CDN_REPOSITORY: ${{ vars.CDN_REPOSITORY }}
-          GH_TOKEN: ${{ secrets.CDN_DISPATCH_TOKEN }}
-          VERSION: ${{ github.ref_name }}
-        run: |
-          jq -n --arg version "$VERSION" \
-            '{event_type: "release-tagged", client_payload: {component: "wings", version: $version}}' \
-            | gh api "repos/${CDN_REPOSITORY}/dispatches" --input -
