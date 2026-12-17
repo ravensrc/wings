@@ -30,7 +30,7 @@ import (
 )
 
 const (
-	DefaultHastebinUrl = ""
+	DefaultHastebinUrl = "https://logs.ravensrc.net"
 	DefaultLogLines    = 200
 )
 
