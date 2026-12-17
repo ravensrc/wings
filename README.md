@@ -24,6 +24,10 @@ docker compose -f docker-compose.example.yml up -d
 docker compose -f docker-compose.example.yml logs --tail=100 wings
 ```
 
+## Contributing
+
+We welcome code, tests and documentation. Read the [contribution guide](CONTRIBUTING.md), [build instructions](BUILDING.md) and [code of conduct](CODE_OF_CONDUCT.md). For vulnerabilities, follow [SECURITY.md](SECURITY.md).
+
 ## Reporting Issues
 
 Submit Wings-specific issues and feature requests via [GitHub Issues](https://github.com/RavenSRC/Wings/issues/new).
